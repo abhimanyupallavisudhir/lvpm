@@ -633,9 +633,11 @@ and the last terms sum to $H(H|Y)$. When hidden nodes have only hidden
 parents, $\sum_{v\in H}H(v|\mathrm{pa}_v)=H(H)+D_H$ and
 $\sum_{v\in Y}H(v|\mathrm{pa}_v)=H(Y|H)+D_Y$, which gives the identity. $\square$
 
-So for $\tau<1$ every structure whose hidden nodes carry information scores
-strictly below the plain table; by the identity, the shortfall is at least
-$(1-\tau)I(H;Y)$. At $\tau=1$ all exact fits tie. Checked on three binary indicators (bits):
+So for $\tau<1$ every structure whose hidden nodes have only hidden parents
+and carry information scores strictly below the plain table; by the identity,
+the shortfall is at least $(1-\tau)I(H;Y)$. (A hidden node that merely copies
+an observed parent carries information at no cost, which is why the
+restriction is needed.) At $\tau=1$ all exact fits tie. Checked on three binary indicators (bits):
 
 | $\tau$ | 2-state latent | 8-state latent | two-level latent | latent plus an edge | no latent, all edges | $-\tau H(Y)$ |
 |---|---|---|---|---|---|---|
