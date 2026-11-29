@@ -54,7 +54,8 @@ class LatentDAG:
         """log of prod_H p(v|pa) prod_Y p(v|pa)^tau, full table."""
         logt = np.zeros([self.card[v] for v in self.nodes])
         for v in self.nodes:
-            w = tau if v in self.observed else 1.0
+            # tau may be one number or a dict {observed node: its own exponent}
+            w = (tau[v] if isinstance(tau, dict) else tau) if v in self.observed else 1.0
             logt = logt + w * np.log(np.maximum(self._factor(v, cpt), EPS))
         return logt
 

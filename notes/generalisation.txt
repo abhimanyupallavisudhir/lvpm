@@ -52,3 +52,7 @@
     3000     KL 0.01040  (x 2N =   62.4)          KL 0.00611  (x 2N =   36.7)   latent better
     10000    KL 0.00315  (x 2N =   62.9)          KL 0.00462  (x 2N =   92.4)   table better
     30000    KL 0.00111  (x 2N =   66.3)          KL 0.00427  (x 2N =  256.3)   table better
+[7] One exponent per indicator (the relative price of information about that indicator)
+    tau = (0.9, 0.9, 0.9): E S = -2.419424, identity -2.419424;  I(X;Y_i) = 0.294, 0.272, 0.259
+    tau = (0.95, 0.6, 0.3): E S = -1.721808, identity -1.721808;  I(X;Y_i) = 0.672, 0.127, 0.106
+    tau = (0.9, 0.1, 0.1): E S = -1.070870, identity -1.070870;  I(X;Y_i) = 0.000, 0.000, -0.000

@@ -822,7 +822,28 @@ formula gives 6,200. These are the standard asymptotics for regular models.
 Latent-class models are singular where a class is redundant, and there the
 constant differs (Watanabe 2009).
 
-### 7g. Summary of the section
+### 7g. $\tau$ as a price
+
+Nothing in §4b needs the exponent to be the same for every indicator. With
+one exponent $\tau_i$ per indicator the derivation is unchanged, and
+$$\max_\theta\mathbb E\,S_{\tau}(\theta;y)=-\min_q\Big[I(X;Y)-\sum_i\tau_i\,I(X;Y_i)\Big]-\sum_i\tau_iH(Y_i).$$
+Read as an economy, the latent pays one unit for every bit it carries about
+the observables and earns $\tau_i$ for every bit it carries about indicator
+$i$. So $\tau_i$ is the price of information about indicator $i$ relative to
+the price of the latent's own bits. If indicator $i$ trades in a logarithmic
+market with subsidy $b_i$, which is the price of a nat of information about
+it, then $\tau_i=b_i/b_0$, with $b_0$ the cost of a nat of latent capacity.
+
+Check (three binary indicators, two latent states): the identity holds to six
+decimals for $\tau=(0.9,0.9,0.9)$ and $(0.95,0.6,0.3)$. In the second case the
+optimal latent carries 0.672 bits about the first indicator and 0.127 and
+0.106 about the others, against 0.294, 0.272, 0.259 with equal weights. The
+latent goes where the subsidy is.
+
+This does not determine the prices. It says what they are prices of, which is
+what a recursion that sets them from downstream value would need.
+
+### 7h. Summary of the section
 
 Three different costs are in play.
 

@@ -14,6 +14,8 @@
       distribution iff the pattern likelihoods are linearly independent.
   [6] New units: a model's parameters must be learned, and each costs about
       1/(2N) nats of held-out log score after N units.
+  [7] One exponent per indicator: tau_i is the relative price of information
+      about indicator i.
 
 Run:  PYTHONPATH=. .venv/bin/python experiments/generalisation.py     (about 20 s)
 """
@@ -251,6 +253,26 @@ def new_units():
                   + ("   latent better" if b < a else "   table better"))
 
 
+# ------------------------------------------------------------------ [7]
+def per_indicator_weights():
+    """One exponent per indicator: max E S = -min [I(X;Y) - sum_i tau_i I(X;Y_i)] - sum_i tau_i H(Y_i).
+    The latent pays one unit per bit it carries and earns tau_i per bit about indicator i."""
+    from lvpm.latent_bottleneck import stats
+    print("[7] One exponent per indicator (the relative price of information about that indicator)")
+    rng = np.random.default_rng(7)
+    py = model_joint(np.array([.4, .6]), [bern([.2, .85]), bern([.3, .9]), bern([.1, .7])]).sum(0)
+    ys = ["A", "B", "C"]
+    d = LatentDAG({"X": 2, **{y: 2 for y in ys}}, {y: ["X"] for y in ys}, ys)
+    h = [entropy(py.sum(axis=tuple(j for j in range(3) if j != i))) for i in range(3)]
+    for taus in ((0.9, 0.9, 0.9), (0.95, 0.6, 0.3), (0.9, 0.1, 0.1)):
+        tau = dict(zip(ys, taus))
+        c = d.fit(py, tau=tau, rng=rng, restarts=30, iters=20000, tol=1e-14)
+        s = stats(d.coupling(c, py, tau))
+        rhs = -(s["rate"] - sum(t * i for t, i in zip(taus, s["i_views"]))) - sum(t * x for t, x in zip(taus, h))
+        print(f"    tau = {taus}: E S = {d.score(c, py, tau):.6f}, identity {rhs:.6f};  "
+              f"I(X;Y_i) = " + ", ".join(f"{i:.3f}" for i in s["i_views"]))
+
+
 if __name__ == "__main__":
     never_asks()
     extension()
@@ -258,3 +280,4 @@ if __name__ == "__main__":
     held_out()
     agreed_links()
     new_units()
+    per_indicator_weights()
