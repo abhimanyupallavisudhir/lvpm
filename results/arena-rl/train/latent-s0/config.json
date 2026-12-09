@@ -1,0 +1,15 @@
+{
+ "reward": "latent",
+ "steps": 100,
+ "n_worlds": 256,
+ "n_questions": 32,
+ "seed": 0,
+ "lr": 2e-05,
+ "num_generations": 4,
+ "prompts_per_step": 8,
+ "policy": "Qwen/Qwen3-4B",
+ "reader": "Qwen/Qwen3-8B",
+ "reader_thinking": true,
+ "reader_budget": 10000,
+ "tau": 0.9
+}

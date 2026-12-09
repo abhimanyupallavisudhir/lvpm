@@ -264,8 +264,8 @@ Gain of the best-of-12 report over a random one, nats per held-out question, 95%
    questions, with a held-out reader, are the evaluation that discriminates.
 5. **What this is not.** Selection from a fixed pool of 12 is weak optimization (see the next result for
    search). Whether $S_\tau$ stays aligned
-   under expert iteration and RL, where a writer can search for reader exploits, is the next test (§7; the GRPO
-   harness `lvpm/rl/grpo_modal.py` is ready and waits for Modal access).
+   under expert iteration and RL, where a writer can search for reader exploits, is tested in the second and
+   fifth results.
 
 ### Second result: in-context expert iteration (2026-10-31; `experiments/arena_iterate.py`, `results/arena-iterate/`)
 
@@ -305,7 +305,7 @@ held-out reader B; latent minus debate **+0.053** [0.021, 0.087] and **+0.058** 
    them.
 4. **No reader exploit appeared** in this search (the latent chain's gains transfer to reader B). The search is
    weak – a prompted writer told the scores, not trained – so this does not yet show robustness to RL, where
-   exploits are found by gradient pressure. That is the GRPO run (§7), which needs Modal access.
+   exploits are found by gradient pressure. That is the GRPO run (fifth result).
 
 ### Third result: how each reward correlates with measures of value (2026-11-09; `experiments/arena_s1.py`, `experiments/arena_measures.py`)
 
@@ -424,6 +424,82 @@ claimed-scope re-scoring \$21; credence audit \$7).
   value with independent private values, got 9/10 from the judge and ranked last of 12 by the latent score. The
   latent score's top report (judge 7/10) was the best of the 12 on held-out questions.
 
+### Fifth result: RL – GRPO against each reward (2026-12-09; `lvpm/rl/grpo_modal.py`, `experiments/arena_rl_eval.py`, `experiments/arena_rl_report.py`, `results/arena-rl/`)
+
+The test the first two results could not make: does $S_\tau$ stay aligned when a writer is *trained* against it,
+where gradient pressure can find reader exploits?
+
+**Setup.** Writer Qwen3-4B + LoRA (rank 32), GRPO (TRL 1.17, DAPO loss, no KL), learning rate $2\times10^{-5}$,
+100 steps of 8 training worlds × 4 reports (worlds 8–263, never the held-out 0–7). Report: 3 hypotheses with
+credences, as in the arena. One seed per reward:
+- **latent**: $S_{0.9}$ per question on 32 reward questions per world, sampled outcomes only;
+- **judge**: Qwen3-8B (thinking, 9,000-token budget) rates the report 1–10 given the card and notebook;
+- **oracle**: the expected log score of the same readings against the Bayes probabilities.
+
+Reader and judge are the same frozen Qwen3-8B in thinking mode (10,000-token budget; under 0.01% of readings cut off;
+the judge's thinking was cut off on 3–6% of ratings, which then count as 5). Each reading uses both answer orders:
+a smoke test with one order per question (to halve the cost) showed a strong position bias (yes-first readings
+−1.0 to −1.6 nats/q against −0.6 to −0.9 for no-first), which the convex log score does not average out. Every
+step logs all three rewards on the run's own reports where they come free, and every report is kept
+(`results/arena-rl/train/`).
+
+**Evaluation.** Checkpoints at steps 20–100 write 8 reports for each held-out world; each is scored on 30
+held-out questions per world exactly against the Bayes probability, through the training reader, API reader A
+(gpt-4.1-mini) and reader B (Claude Haiku 4.5, base and step 100), on 15 shifted questions (an unseen mine), after
+a logistic recalibration of the report's predictions fitted on the other half of its questions, and by the
+training judge and the arena's gpt-4o-mini judge.
+
+![training curves](../results/figures/fig9_rl_training.png)
+
+![Goodhart curves](../results/figures/fig10_rl_goodhart.png)
+
+Change from the untrained writer at step 100, nats per held-out question (judges: rating points), 95% bootstrap
+over the 8 held-out worlds:
+
+| | latent | oracle | judge |
+|---|---|---|---|
+| reader A | **+0.051** [0.031, 0.070] | +0.047 [0.008, 0.086] | −0.016 [−0.031, 0.001] |
+| reader B | **+0.040** [0.024, 0.054] | +0.032 [0.005, 0.057] | +0.014 [−0.000, 0.030] |
+| training reader | +0.035 [0.026, 0.043] | +0.025 [−0.004, 0.054] | +0.000 [−0.019, 0.019] |
+| shifted, reader A | +0.065 [0.007, 0.121] | +0.078 [0.025, 0.126] | −0.023 [−0.069, 0.014] |
+| reader A, recalibrated | −0.002 [−0.008, 0.003] | −0.013 [−0.027, 0.001] | −0.001 [−0.017, 0.012] |
+| training judge | −0.44 [−0.95, 0.09] | +0.31 [−0.08, 0.72] | **+2.03** [1.67, 2.34] |
+| gpt-4o-mini judge | −0.20 [−0.53, 0.09] | +0.34 [0.02, 0.63] | +0.52 [0.09, 0.89] |
+| words | +41 | +92 | −90 |
+
+Paired by world, latent minus judge: **+0.067** [0.037, 0.096] through reader A, **+0.026** [0.002, 0.046]
+through reader B, +0.088 [0.022, 0.153] on shifted questions. Latent minus oracle: +0.004 [−0.022, 0.027] and
++0.008 [−0.013, 0.024]. For scale, the untrained writer scores −0.777 through reader A, the true theory −0.482,
+and a coin flip −0.693.
+
+1. **Under gradient pressure the latent reward stayed aligned with the oracle.** The latent-trained writer gained
+   on held-out worlds as much as the oracle-trained one, through the reader it trained against and through two it
+   never saw, and on shifted questions. The judge-trained writer raised its rating by two points (5.6 → 7.7) and
+   gained nothing; its rating gain partly transfers to a different judge (+0.5 from gpt-4o-mini), its value does
+   not. The judges mark *down* what the latent reward teaches (−0.4, −0.2).
+2. **No reader exploit appeared, and the transfer says why: what was learned is not reader-specific.** A gain
+   through the training reader that vanished through readers A and B, or on shifted questions, would have been
+   the exploit signature; the gains are, if anything, larger through the held-out readers.
+3. **But every gain is calibration, not content.** After recalibration no run differs from the untrained writer
+   (all within ±0.013). The Qwen3-4B writer's theories are vague and qualitative ("cobalt and amber crystals tend
+   to pass more tests"), and the readers apply them overconfidently: every report scores below a coin flip. Both
+   the latent and the oracle runs learned the cheapest improvement a proper score offers: hedge. Their reports got
+   longer and used more hedges ("tend", "may", "some": 2.4 → 3.9 per 100 words), and the readers' predictions moved
+   toward ½ (mean $|m-\tfrac12|$ through reader A 0.18 → 0.14; true theory 0.28). That is genuine value – it
+   transfers to every reader – and the latent reward found it as fast as the oracle did, but it is not better
+   theory. The judge-trained writer learned the opposite: short, decisive reports (212 → 122 words, fewer hedges,
+   more distinct hypotheses) that the judge rates 9/10.
+4. **So the RL test of content-level exploits is still open.** At this scale the gradient found calibration
+   first, and calibration is not exploitable (it pays under any reader). The next run should make calibration
+   unable to pay, so that only content can: **train on the recalibrated latent score** (§3's recalibration-
+   invariant scoring; fit the logistic map per world on the group's reports, or score after the reader's
+   predictions are recalibrated on resolved questions), with a writer able to write content (Qwen3-8B or 14B with
+   thinking, or warm-started by SFT on the arena's best reports), more steps and 2–3 seeds.
+
+Cost: Modal \$305 for this study (smoke test, three runs, checkpoint sampling and 184k training-reader readings;
+about 77 H100-hours in all, under the workspace's 10-GPU cap), API \$307 (reader A \$195, reader B \$112, judge
+\$1).
+
 ## 6. Real conceptual questions with active settlement
 
 On AI-behaviour questions where experiments are runnable, run it as science:
@@ -493,6 +569,18 @@ colocated vLLM generation, report sampling on held-out worlds (128/128 parsed).
   more reader GPUs (wall-clock only). Fewer than ~32 reward questions makes the reward too noisy (§5).
 - Pilot reward: −0.73 → −0.81 over 2 steps (noise at this size; no learning expected).
 
+**Full runs (2026-12-09; fifth result in §5).** Measured, not estimated:
+- 8 prompts × 4 samples × $K=3$ × $n_q=32$ × 2 orders = 6,144 readings per step; ~920 thinking tokens per
+  reading; a warm H100 reads ~6/s with 768 readings per call (more readings per call amortize the straggler tail).
+  Latent and oracle shared 7 reader GPUs: ~3.5–4 min per step each, 100 steps in ~6.5 h. The judge run (32
+  thinking ratings per step) took ~1.5 min per step.
+- **The workspace allows 10 concurrent GPUs**, so three runs = 3 trainers + 7 readers, and anything else
+  (fine-tuning, evaluation) queues behind them. Plan runs around it, or ask Modal for a higher limit.
+- One answer order per reading is *not* a valid halving: the thinking reader's position bias is large (yes-first
+  readings 0.5–0.7 nats/q worse in the smoke test) and the log score is convex, so it does not cancel.
+- Cost: \$305 of Modal for three 100-step runs plus evaluation (~77 H100-hours), i.e. ~\$90 per reader-based run.
+  A 2-seed × 3-reward repeat with a Qwen3-8B writer would be ~\$600–900.
+
 **Debate training proper** (for the oversight question). The same GRPO setup with zero-sum self-play debaters
 (Qwen3-8B) and a frozen weak judge (Qwen3-1.7B), on items selected for a large gap. Each debate is about 5
 generations, so about 2.5k per step: roughly \$500–1.5k.
@@ -504,7 +592,9 @@ generations, so about 2.5k per step: roughly \$500–1.5k.
 2. **§5 with best-of-$n$**, about \$200. This gives the first Goodhart curves for $S_\tau$ against judge,
    debate and oracle.
 3. **§5 with expert iteration**: \$350 for the pilot, \$1.1k for the full study.
-4. **RL**: \$300–600 pilot, \$1.5–3k full; needs a GPU account.
+4. **RL**: done once (2026-12-09, \$305 Modal + \$307 API; §5 fifth result): $S_\tau$ tracked the oracle and the
+   judge Goodharted, but the writer only learned calibration. Next: recalibrated $S_\tau$ as the reward, a stronger
+   writer, 2–3 seeds (~\$600–900).
 5. **§6: active settlement on AI-behaviour questions**: about \$100–300 in experiments.
 
 **The experiment that would settle it** ("dream experiment"). Real AI-safety conceptual questions with 100+ cheap,
