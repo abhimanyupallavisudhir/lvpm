@@ -136,7 +136,7 @@ async def main(args):
     essays = select_essays(json.loads((ROOT / "data" / "e2_essays.json").read_text()))[:args.limit]
     pool = json.loads((ROOT / "data" / "manifold_pool.json").read_text())
     now = dt.datetime(2026, 10, 31).timestamp() * 1000
-    reader = Reader(C.READER)
+    reader = Reader(C.READER, max_reasoning=700)
     rows, recs = [], []
     for i in range(0, len(essays), 5):
         await asyncio.gather(*[run_essay(e, pool, now, reader, rows, recs) for e in essays[i:i + 5]])

@@ -19,6 +19,10 @@ Theory and exact checks:
 - `experiments/elicitation.py`: scoring-rule, DAG and LVPM checks (about 45 s).
 - `experiments/continuous.py`: continuous-latent checks (about 13 min).
 - `experiments/wyner_vs_true.py`: exact Wyner-minimal latent vs the true latent (about 15 min).
+- `experiments/generalisation.py`: why have a latent at all: the score never asks for one, new
+  indicators, held-out scoring, new units (about 20 s).
+- `experiments/natural_latents.py`: natural latents (Wentworth & Lorell) as the bottleneck optimum at
+  every tau (about 15 s).
 
 Essays as latents (questions and the cached LLM client come from the
 [conceptual validation testbed](https://github.com/abhimanyupallavisudhir/conceptual-validation-testbed)):

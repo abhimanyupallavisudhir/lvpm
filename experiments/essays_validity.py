@@ -57,8 +57,8 @@ async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     s0 = C.spend()
     reports = json.loads(SRC.read_text())
-    reader = Reader(C.READER)
-    readings = [Reader(C.READER, temperature=0.7, reading=r, llm=reader.llm) for r in (1, 2, 3)]
+    reader = Reader(C.READER, max_reasoning=700)
+    readings = [Reader(C.READER, max_reasoning=700, temperature=0.7, reading=r, llm=reader.llm) for r in (1, 2, 3)]
     rows, versions = [], []
     for family in sys.argv[1:] or dict.fromkeys(r["family"] for r in reports):
         items = cvt.load([cvt.ALIASES.get(family, family)], n=48, seed=0)

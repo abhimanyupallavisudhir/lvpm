@@ -89,7 +89,7 @@ async def run(setting, z, profile, qs, seen, reader, rows):
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     s0 = C.spend()
-    reader = Reader(C.READER)
+    reader = Reader(C.READER, max_reasoning=700)
     rows = []
     qs_by = {s: await WD.questions(s, C.STRONG) for s in WD.SETTINGS}
     await asyncio.gather(*[run(s, z, p, qs_by[s], seen_split(qs_by[s], s), reader, rows) for s, z, p in RUNS])

@@ -1,0 +1,58 @@
+[1] Expected tempered score (bits) of the best model of each structure; the bound is -tau H(Y)
+    tau     2-state latent   8-state latent   two-level latent   latent + edge A->B   no latent, all edges   -tau H(Y)
+    1.0     -2.64916         -2.64916         -2.64916           -2.64916             -2.64916               -2.64916
+    0.99    -2.62866         -2.62866         -2.62866           -2.62821             -2.62267               -2.62267
+    0.9     -2.44105         -2.44105         -2.44105           -2.43601             -2.38424               -2.38424
+    0.5     -1.44690         -1.44690         -1.44690           -1.40169             -1.32458               -1.32458
+    shortfall of the 2-state latent at tau = 0.9: 0.056805; (1 - tau) I(H;Y) + D_H + tau D_Y = 0.056805
+[2] New indicators attached to a latent
+    k = 3 states, 5 resolved binary indicators, 10 new ones
+    forecast from the posterior vs the exact conditional P(Y_new | y_A): max difference 3.3e-16
+    numbers needed per new indicator: 3 (its link) against 32 (one per history)
+    singular values of the centred forecasts as functions of the history: 1.77e+00 1.27e+00 9.60e-16 4.05e-16 2.89e-16   (rank 2 = k - 1)
+    two links for indicator j with the same price: P(Y_j=1) = 0.50 and 0.50, but P(Y_i=1 | Y_j=1) = 0.74 and 0.50
+[3] Genuine underdetermination is disagreement about indicators not yet posed
+    world (a) coin flip: rho = 0.5: P(Y_1=1) = 0.50, P(replicate = 1 | Y_1=1) = 0.50
+    world (b) decisive state: rho = 0.9 or 0.1: P(Y_1=1) = 0.50, P(replicate = 1 | Y_1=1) = 0.82
+    range of nu(rho > 0.8) given the law of m replicates of the indicator (truth: 0 in (a), 0.5 in (b))
+    m      world (a)            world (b)
+    1      [0.000, 0.623]       [0.000, 0.623]
+    2      [0.000, 0.000]       [0.050, 0.612]
+    3      [0.000, 0.000]       [0.198, 0.523]
+    4      [0.000, 0.000]       [0.500, 0.500]
+    5      [0.000, 0.000]       [0.500, 0.500]
+    10     [0.000, 0.000]       [0.500, 0.500]
+    20     [0.000, 0.000]       [0.500, 0.500]
+    197 two-state models reproduce P(Y_1, Y_2) to 0.002; their forecasts of a replicate of indicator 1 given y = (1, 1) range over [0.650, 0.985]
+[4] Held-out scoring: expected log score on unresolved indicators B given resolved A (bits)
+    no transfer (price B at its marginal): -1.8918;  true latent: -1.8095;  gain = I(Y_A; Y_B) = 0.0823
+    summary = the posterior over Z:          gain 0.0823, I(T; Y_B) = 0.0823
+    summary = the most probable state:       gain 0.0551, I(T; Y_B) = 0.0551
+    summary = whether state 0 is most likely: gain 0.0532, I(T; Y_B) = 0.0532
+    best two-state latent model:              gain 0.0780
+[5] Agreed links: rank of the pattern-likelihood matrix (columns = k = 6 latent states)
+    1 binary indicators (2 patterns): rank 2-2 over 200 draws: some latent beliefs unpriced
+    2 binary indicators (4 patterns): rank 4-4 over 200 draws: some latent beliefs unpriced
+    3 binary indicators (8 patterns): rank 6-6 over 200 draws: strictly proper for the latent distribution
+    4 binary indicators (16 patterns): rank 6-6 over 200 draws: strictly proper for the latent distribution
+[6] New units: expected held-out loss KL(p || fitted) in nats after N units, times 2N (theory: the number of free parameters)
+    truth: two-state latent (well specified); KL to the best two-state latent model = -0.00000 nats
+    N        saturated table (63 parameters)     two-state latent (13 parameters)
+    100      KL 0.16637  (x 2N =   33.3)          KL 0.08646  (x 2N =   17.3)   latent better
+    300      KL 0.08504  (x 2N =   51.0)          KL 0.02588  (x 2N =   15.5)   latent better
+    1000     KL 0.02785  (x 2N =   55.7)          KL 0.00607  (x 2N =   12.1)   latent better
+    3000     KL 0.01029  (x 2N =   61.8)          KL 0.00234  (x 2N =   14.0)   latent better
+    10000    KL 0.00300  (x 2N =   60.1)          KL 0.00063  (x 2N =   12.5)   latent better
+    30000    KL 0.00102  (x 2N =   61.1)          KL 0.00022  (x 2N =   13.2)   latent better
+    truth: two-state latent plus an edge Y1 -> Y2; KL to the best two-state latent model = 0.00406 nats
+    N        saturated table (63 parameters)     two-state latent (13 parameters)
+    100      KL 0.16979  (x 2N =   34.0)          KL 0.09079  (x 2N =   18.2)   latent better
+    300      KL 0.08050  (x 2N =   48.3)          KL 0.02401  (x 2N =   14.4)   latent better
+    1000     KL 0.02772  (x 2N =   55.4)          KL 0.01012  (x 2N =   20.2)   latent better
+    3000     KL 0.01040  (x 2N =   62.4)          KL 0.00611  (x 2N =   36.7)   latent better
+    10000    KL 0.00315  (x 2N =   62.9)          KL 0.00462  (x 2N =   92.4)   table better
+    30000    KL 0.00111  (x 2N =   66.3)          KL 0.00427  (x 2N =  256.3)   table better
+[7] One exponent per indicator (the relative price of information about that indicator)
+    tau = (0.9, 0.9, 0.9): E S = -2.419424, identity -2.419424;  I(X;Y_i) = 0.294, 0.272, 0.259
+    tau = (0.95, 0.6, 0.3): E S = -1.721808, identity -1.721808;  I(X;Y_i) = 0.672, 0.127, 0.106
+    tau = (0.9, 0.1, 0.1): E S = -1.070870, identity -1.070870;  I(X;Y_i) = 0.000, 0.000, -0.000

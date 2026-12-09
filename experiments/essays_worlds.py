@@ -187,7 +187,7 @@ async def run_world(setting, z, profiles, qs, seen, reader, rows, records):
 async def main(args):
     OUT.mkdir(parents=True, exist_ok=True)
     s0 = C.spend()
-    reader = Reader(C.READER)
+    reader = Reader(C.READER, max_reasoning=700)
     rows, records, settings = [], [], {}
     for setting in WD.SETTINGS:
         qs = await WD.questions(setting, C.STRONG)
